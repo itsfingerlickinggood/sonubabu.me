@@ -11,12 +11,15 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = path => readFileSync(join(root, path), 'utf8');
 const hash = value => createHash('sha256').update(value).digest('hex').slice(0, 12);
 const pagesIn = folder => readdirSync(join(root, folder)).filter(name => name.endsWith('.html')).sort().map(name => `${folder}/${name}`);
+const isFieldNote = file => read(file).includes('data-field-note');
 const groups = {
   home: ['index.html'],
   about: ['about.html'],
   collections: ['blog.html', 'projects.html', 'research.html'],
-  essay: pagesIn('blog'),
-  work: [...pagesIn('projects'), ...pagesIn('research')],
+  essay: pagesIn('blog').filter(file => !isFieldNote(file)),
+  work: [...pagesIn('projects'), ...pagesIn('research')].filter(file => !isFieldNote(file)),
+  // Red-team field notes ship their own self-contained stylesheet and chart script.
+  notes: [...pagesIn('research'), ...pagesIn('blog')].filter(isFieldNote),
   learnings: ['learnings.html'],
   'not-found': ['404.html'],
 };
@@ -27,7 +30,7 @@ const cssParts = ['reset', 'variables', 'base', 'components', 'pages', 'work', '
 const stylesheet = cssParts.map(name => read(`css/${name}.css`)).join('\n')
   .replace(/([^{}]+)\{([^{}]*)\}/g, (rule, selector) => /:(?:is|where|not|has)\(/.test(selector)
     ? `/* purgecss start ignore */\n${rule}\n/* purgecss end ignore */` : rule);
-const scripts = ['main', 'viz', 'research', 'explainers', 'work-art', 'learnings', 'blog-visuals', 'reading-index', 'learning-arcade'];
+const scripts = ['field-notes', 'main', 'viz', 'research', 'explainers', 'work-art', 'learnings', 'blog-visuals', 'reading-index', 'learning-arcade'];
 // State attributes are set at runtime. Keep their value selectors and JS-built UI.
 const dynamicAttributes = [...new Set([...stylesheet.matchAll(/\[((?:data-|aria-)[\w-]+|open|hidden)\b/g)].map(match => match[1]))];
 const revisions = new Map();
@@ -39,7 +42,8 @@ for (const [name, files] of Object.entries(groups)) {
   const htmlSources = files.map(file => ({ raw: read(file), extension: 'html' }));
   const usedScripts = scripts.filter(script => htmlSources.some(({ raw }) => raw.includes(`/js/${script}.min.js`)));
   const scriptSources = usedScripts.map(script => ({ raw: read(`js/${script}.js`), extension: 'js' }));
-  const [result] = await new PurgeCSS().purge({
+  // Field notes use one hand-written stylesheet whose chart classes are built in JS; ship it whole.
+  const [result] = name === 'notes' ? [{ css: read('css/field-notes.css') }] : await new PurgeCSS().purge({
     content: [...htmlSources, ...scriptSources],
     css: [{ raw: stylesheet }],
     dynamicAttributes,

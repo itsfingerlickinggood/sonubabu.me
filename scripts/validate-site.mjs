@@ -95,7 +95,7 @@ for (const path of htmlFiles) {
     if (key !== 'loss' && (choices.join(',') !== panels.join(',') || !choices.length)) errors.push(`${label}: every blog choice needs a static explanation`);
     if (key !== 'loss' && (body.match(/aria-pressed="true"/g) ?? []).length !== 1) errors.push(`${label}: blog figure needs one initial selection`);
   }
-  if (label.startsWith('blog/')) {
+  if (label.startsWith('blog/') && !html.includes('data-field-note')) {
     if (/data-viz=|\/js\/viz.min.js/.test(html)) errors.push(`${label}: obsolete ambient blog visualization remains`);
     // Evidence essays use static, theme-aware charts instead of interactive blog visuals.
     const evidence = /data-blog-format="evidence"/.test(html);
@@ -181,7 +181,7 @@ for (const path of htmlFiles) {
     }
     if (!html.includes('collection-page') || !html.includes('/js/reading-index.min.js')) errors.push(`${label}: use the shared Blog composition and theme enhancement`);
     const entries = [...html.matchAll(/<a class="essay-entry"([^>]*)>([\s\S]*?)<\/a>/g)];
-    const expectedCount = label === 'projects.html' ? 8 : 6;
+    const expectedCount = label === 'projects.html' ? 9 : 10;
     if (entries.length !== expectedCount) errors.push(`${label}: expected ${expectedCount} entries`);
     for (const [, attributes, entry] of entries) {
       const heading = attributes.match(/aria-labelledby="([^"]+)"/)?.[1];
@@ -209,13 +209,13 @@ for (const path of htmlFiles) {
   }
   if (label === 'blog.html') {
     const entries = [...html.matchAll(/<a class="essay-entry"([^>]*)>([\s\S]*?)<\/a>/g)];
-    if (entries.length !== 3) errors.push('Blog: expected all three current essays');
+    if (entries.length !== 5) errors.push('Blog: expected all five current essays');
     for (const [, attributes, body] of entries) {
       const heading = attributes.match(/aria-labelledby="([^"]+)"/)?.[1];
       if (!heading || !ids.includes(heading)) errors.push('Blog: each entry needs a linked title');
       if (!/data-index-dark media="not all"/.test(body)) errors.push('Blog: thumbnail needs a light no-JS fallback');
       if (!/<img[^>]+alt=""[^>]+width="360" height="240"/.test(body)) errors.push('Blog: decorative thumbnail needs reserved dimensions');
-      if (!/<time datetime="(?:2025-05-0[12]|2026-11-14)">/.test(body)) errors.push('Blog: preserve original publication dates');
+      if (!/<time datetime="(?:2025-05-0[12]|2026-11-14|2026-12-15)">/.test(body)) errors.push('Blog: preserve original publication dates');
     }
   }
   if (label === 'learnings.html') {
