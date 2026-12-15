@@ -242,3 +242,6 @@
   .engine-page :is(.engine-cards, .engine-fails) { grid-template-columns: 1fr; }
 }
 .engine-page .article-body :is(.engine-flow, .engine-cards, .engine-chips) { padding: 0; margin-left: 0; }
+.engine-page .engine-shot { margin: 2rem 0 0; }
+.engine-page .engine-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 12px 32px -18px rgb(0 0 0 / .3); }
+.engine-page .engine-shot figcaption { margin-top: .75rem; text-align: left; font-size: .8125rem; line-height: 1.6; color: var(--color-text-muted); }

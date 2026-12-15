@@ -34,5 +34,11 @@
     "imageSource": "Wikimedia Commons, 1920px thumbnails",
     "localImage": "/assets/projects/evaluation-light-360.webp",
     "usage": "Quentin Massys, The Moneylender and His Wife (1514, Louvre; public domain) and Johannes Vermeer, Woman Holding a Balance (c. 1664, National Gallery of Art; CC0). Both show weighing and checking, a metaphor for verification. Cropped to 3:2 for the Verifier-grounded evaluation Projects thumbnail."
+  },
+  "swarm-thumbnail": {
+    "reference": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_(1853-1890)_-_Wheat_Field_with_Crows_(1890).jpg",
+    "imageSource": "Wikimedia Commons original (1353x633)",
+    "localImage": "/assets/projects/swarm-light-360.webp",
+    "usage": "Vincent van Gogh, Wheatfield with Crows (1890), public domain. A flock of crows stands in for an agent swarm. Cropped to 3:2 for the swarm-tracer Projects thumbnail; the dark variant is the same crop at 80% brightness."
   }
 }
